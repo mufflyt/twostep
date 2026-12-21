@@ -27,7 +27,7 @@ CACHE <- file.path(OUT, "cache")
 say <- function(...) { cat(sprintf("[cellzero] %s\n", sprintf(...))); flush.console() }
 YR <- 2020L; ACS_YR <- 2020L; RES <- as.integer(Sys.getenv("CELLZERO_RES", "500"))
 SUBS <- c("GO","MFM","REI","FPMRS","MIGS","PAG","CFP")
-conus <- function() sprintf("%02d", c(1,4:6,8:13,16:42,44:51,53:56))
+conus <- function() mufflyaccess::CONUS_STATE_FIPS
 RVARS <- c(total_f = unname(TOTAL_FEMALE_VAR), RACE_FEMALE_VARS)
 GRP_LABELS <- c(total_f="Total", metro_f="Metropolitan", rural_f="Rural",
   white_nh="White, non-Hispanic", black="Black alone", hispanic="Hispanic (any race)",

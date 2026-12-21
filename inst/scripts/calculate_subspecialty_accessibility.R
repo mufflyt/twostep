@@ -245,9 +245,9 @@ calculate_subspecialty_accessibility <- function(
     # R57 BUG FIX (2026-05-23): max(0,...)/min(100,...) clips CI bounds, hiding
     # true uncertainty near 0% or 100% accessibility. Store raw bounds; callers
     # use coord_cartesian or explicit guards for display clipping. Normal approx
-    # with 1.96 is appropriate here — n = total_population (millions).
-    percent_ci_lower = percent_accessible - 1.96 * se_prop,
-    percent_ci_upper = percent_accessible + 1.96 * se_prop,
+    # with CI_Z95 (= 1.96) is appropriate here — n = total_population (millions).
+    percent_ci_lower = percent_accessible - mufflyaccess::CI_Z95 * se_prop,
+    percent_ci_upper = percent_accessible + mufflyaccess::CI_Z95 * se_prop,
     n_providers = dplyr::n_distinct(subspec_isochrones$npi),
     n_isochrones = nrow(subspec_isochrones),
     n_tracts_total = nrow(accessibility_results),

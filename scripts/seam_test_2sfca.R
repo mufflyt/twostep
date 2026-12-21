@@ -152,18 +152,18 @@ say("tested specialties: %s", paste(SUBSPECS, collapse=", "))
 
 # ── Fixed reference population + BOTH tract vintages ─────────────────────────
 # SSOT anchor (CONUS_STATE_FIPS): canonical CONUS set in scripts/manuscript_e2sfca_values.R; guarded by tests/testthat/test-ssot-conus-fips.R
-conus <- function() sprintf("%02d", c(1,4:6,8:13,16:42,44:51,53:56))
+conus <- function() mufflyaccess::CONUS_STATE_FIPS
 fetch_pop <- function(year, states) {
   st <- if (is.null(states)) conus() else states; ay <- max(min(year,2022L),2013L)
   raw <- purrr::map_dfr(st, function(s) suppressMessages(tidycensus::get_acs(
-    geography="tract", variables=c(female_pop="B01001_026"), state=s, year=ay, geometry=FALSE)))
+    geography="tract", variables=c(female_pop=mufflyaccess::TOTAL_FEMALE_VAR), state=s, year=ay, geometry=FALSE)))
   raw <- raw[raw$variable=="female_pop", ]
   dplyr::tibble(GEOID=as.character(raw$GEOID), female_pop=as.numeric(raw$estimate))
 }
 fetch_geom <- function(vintage, states) {
   ry <- if (vintage==2020L) 2020L else 2019L; st <- if (is.null(states)) conus() else states
   raw <- purrr::map_dfr(st, function(s) suppressMessages(tidycensus::get_acs(
-    geography="tract", variables=c(female_pop="B01001_026"), state=s, year=ry, geometry=TRUE)))
+    geography="tract", variables=c(female_pop=mufflyaccess::TOTAL_FEMALE_VAR), state=s, year=ry, geometry=TRUE)))
   raw <- raw[raw$variable=="female_pop", ]; g <- sf::st_as_sf(raw[,"GEOID"]); g$GEOID <- as.character(g$GEOID); g
 }
 # SEAM_ACS_RDS: pre-shipped ACS bundle (pop_vals + geom2020 + geom2010) so a

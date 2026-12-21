@@ -64,7 +64,7 @@ RUN_COMPOSITE <- Sys.getenv("RUN_EXPLORATORY_COMPOSITE") == "1"
 YR <- 2020L; ACS_YR <- 2020L
 SUBS <- if (QUICK) c("GO") else c("GO","MFM","REI","FPMRS","MIGS","PAG","CFP")
 # SSOT anchor (CONUS_STATE_FIPS): canonical CONUS set in scripts/manuscript_e2sfca_values.R; guarded by tests/testthat/test-ssot-conus-fips.R
-conus <- function() sprintf("%02d", c(1,4:6,8:13,16:42,44:51,53:56))
+conus <- function() mufflyaccess::CONUS_STATE_FIPS
 
 # ---- parameter variants ------------------------------------------------------
 # Each: named cumulative-band weights (monotone non-increasing) + which bands.
@@ -102,7 +102,7 @@ acs_cf <- file.path(CACHE, "acs2020_tracts.rds")
 if (file.exists(acs_cf)) { acs <- readRDS(acs_cf); say("loaded cached ACS 2020 tracts")
 } else {
   say("fetching ACS 2020 tract geometry + denominators")
-  vars <- c(total_f = "B01001_026", white_f = "B01001H_017", aian_f = "B01001C_017")
+  vars <- c(total_f = mufflyaccess::TOTAL_FEMALE_VAR, white_f = mufflyaccess::RACE_FEMALE_VARS[["white_nh"]], aian_f = mufflyaccess::RACE_FEMALE_VARS[["aian"]])
   raw <- purrr::map_dfr(conus(), function(s) suppressMessages(tidycensus::get_acs(
     geography="tract", variables=vars, state=s, year=ACS_YR, geometry=TRUE)))
   geom <- raw |> dplyr::distinct(GEOID, .keep_all=TRUE) |> sf::st_as_sf() |> dplyr::select(GEOID)
