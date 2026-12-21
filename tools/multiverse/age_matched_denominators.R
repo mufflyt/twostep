@@ -77,7 +77,7 @@ all_bands <- unique(c(all_bands, TOTALS))
 say("distinct ACS variables required: %d", length(all_bands))
 
 # ---- fetch (cached) ----------------------------------------------------------
-conus <- function() sprintf("%02d", c(1, 4:6, 8:13, 16:42, 44:51, 53:56))
+conus <- function() mufflyaccess::CONUS_STATE_FIPS
 if (!file.exists(RAW) || refresh) {
   if (!nzchar(Sys.getenv("CENSUS_API_KEY")))
     fail("CENSUS_API_KEY is not set; tidycensus cannot fetch. It lives in ~/.Renviron ",

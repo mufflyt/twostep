@@ -31,12 +31,11 @@ OUT    <- file.path(ROOT,"artifacts","2sfca","figures")
 stopifnot(nzchar(ACCDIR), dir.exists(ACCDIR)); dir.create(CACHE,showWarnings=FALSE,recursive=TRUE)
 say <- function(...) cat(sprintf("[infer] %s\n", sprintf(...)))
 # SSOT anchor (CONUS_STATE_FIPS): canonical CONUS set in scripts/manuscript_e2sfca_values.R; guarded by tests/testthat/test-ssot-conus-fips.R
-conus <- function() sprintf("%02d", c(1,4:6,8:13,16:42,44:51,53:56))
+conus <- function() mufflyaccess::CONUS_STATE_FIPS
 source(file.path(ROOT, "R", "accessibility_stratification.R"))
 source(file.path(ROOT, "R", "study_join_accounting.R"))
 
-VARS <- c(total_f="B01001_026", white_nh="B01001H_017", hispanic="B01001I_017",
-          black="B01001B_017", aian="B01001C_017", asian="B01001D_017", nhpi="B01001E_017")
+VARS <- c(total_f = mufflyaccess::TOTAL_FEMALE_VAR, mufflyaccess::RACE_FEMALE_VARS)
 # ── ACS 2020 with estimate + MOE (cached separately from the estimate-only cache)
 cf <- file.path(CACHE, "acs_den_moe_2020.rds")
 if (file.exists(cf)) { acs <- readRDS(cf) } else {
@@ -83,7 +82,7 @@ for (v in WV) {
          call. = FALSE)
   }
 }
-se <- lapply(WV, function(v){ d[[paste0("moe_", v)]] / 1.645 })
+se <- lapply(WV, function(v){ d[[paste0("moe_", v)]] / mufflyaccess::ACS_MOE_Z90 })
 names(se) <- WV
 pt <- setNames(lapply(WV, function(v){ as.numeric(d[[v]]) }), WV)
 

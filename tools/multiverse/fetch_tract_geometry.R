@@ -17,7 +17,7 @@ if (file.exists(OUT)) { say("%s already cached", OUT); quit(status = 0L) }
 
 # CONUS: the study excludes Alaska and Hawaii; 49 units including DC.
 st <- setdiff(c(state.abb, "DC"), c("AK", "HI"))
-VARS <- c(total_f = "B01001_026", white_f = "B01001H_017", aian_f = "B01001C_017")
+VARS <- c(total_f = mufflyaccess::TOTAL_FEMALE_VAR, white_f = mufflyaccess::RACE_FEMALE_VARS[["white_nh"]], aian_f = mufflyaccess::RACE_FEMALE_VARS[["aian"]])
 say("fetching %d states with geometry for ACS %d (this is the slow part)", length(st), Y)
 
 parts <- lapply(st, function(s) {

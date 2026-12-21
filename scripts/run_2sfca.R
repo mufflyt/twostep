@@ -303,7 +303,7 @@ if (requireNamespace("tigris", quietly = TRUE)) options(tigris_use_cache = TRUE)
 
 # CONUS = 48 states + DC; excludes AK(02)/HI(15) and territories.
 # SSOT anchor (CONUS_STATE_FIPS): canonical CONUS set in scripts/manuscript_e2sfca_values.R; guarded by tests/testthat/test-ssot-conus-fips.R
-conus_states <- function() sprintf("%02d", c(1,4:6,8:13,16:42,44:51,53:56))
+conus_states <- function() mufflyaccess::CONUS_STATE_FIPS
 
 # Deterministic multi-year ACS bundle (no Census API on EC2). Structure:
 #   list(pop_by_year = list("2013"=tibble(GEOID,female_pop), ... "2022"=...),
@@ -347,7 +347,7 @@ load_female_pop_values <- function(year, states = NULL) {
   acs_year <- max(min(year, 2022L), 2013L)   # ACS 5-yr availability window
   log_msg("get_acs female_pop values %d (%d state[s])", acs_year, length(st))
   raw <- purrr::map_dfr(st, function(s) suppressMessages(tidycensus::get_acs(
-    geography = "tract", variables = c(female_pop = "B01001_026"),
+    geography = "tract", variables = c(female_pop = mufflyaccess::TOTAL_FEMALE_VAR),
     state = s, year = acs_year, geometry = FALSE)))
   raw <- raw[raw$variable == "female_pop", , drop = FALSE]
   dplyr::tibble(GEOID = as.character(raw$GEOID), female_pop = as.numeric(raw$estimate))
@@ -372,7 +372,7 @@ load_tract_geometry <- function(vintage, states = NULL) {
   st <- if (is.null(states)) conus_states() else states
   log_msg("get_acs tract geometry (vintage %s via %d, %d state[s])", vintage, rep_year, length(st))
   raw <- purrr::map_dfr(st, function(s) suppressMessages(tidycensus::get_acs(
-    geography = "tract", variables = c(female_pop = "B01001_026"),
+    geography = "tract", variables = c(female_pop = mufflyaccess::TOTAL_FEMALE_VAR),
     state = s, year = rep_year, geometry = TRUE)))
   raw <- raw[raw$variable == "female_pop", , drop = FALSE]
   g <- sf::st_as_sf(raw[, "GEOID"])

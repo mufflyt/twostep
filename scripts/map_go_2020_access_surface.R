@@ -28,7 +28,7 @@ say("%s %d providers=%d origins=%d", SUB, YEAR, sum(supply$supply), nrow(supply)
 
 say("fetching 2020 tract female pop + geometry (CONUS, cached)")
 raw <- purrr::map_dfr(conus(), function(s) suppressMessages(tidycensus::get_acs(
-  geography="tract", variables=c(female_pop="B01001_026"), state=s, year=2020L, geometry=TRUE)))
+  geography="tract", variables=c(female_pop=mufflyaccess::TOTAL_FEMALE_VAR), state=s, year=2020L, geometry=TRUE)))
 raw <- raw[raw$variable=="female_pop", ]
 geom <- sf::st_as_sf(raw[,"GEOID"]); geom$GEOID <- as.character(geom$GEOID)
 pop_vals <- dplyr::tibble(GEOID=as.character(raw$GEOID), female_pop=as.numeric(raw$estimate))
